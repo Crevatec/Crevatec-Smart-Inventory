@@ -117,7 +117,6 @@ The automated tests cover the application, Level 1 and Level 4 (SQLite).
 | 1 | Four learning levels, improved | Complete |
 | 2 | Inventory engine, web app, business records | Complete |
 | 3 | Automated tests and basic security measures | Complete |
-| 4 | Public deployment | Pending |
 
 This is a portfolio project and has not had a formal security audit.
 
