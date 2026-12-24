@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Runtime database and SQLite files
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# Test and coverage output
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+data/*.db-shm
+data/*.db-wal
+
+# Level data
+levels/inventory.json
+levels/*.db
+levels/*.tmp

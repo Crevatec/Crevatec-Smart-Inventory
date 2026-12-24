@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: crevatec-smart-inventory
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn webapp.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    disk:
+      name: crevatec-inventory-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: CREVATEC_AUTH_REQUIRED
+        value: "true"
+      - key: CREVATEC_SECRET_KEY
+        generateValue: true
+      - key: CREVATEC_INVENTORY_DB
+        value: /var/data/inventory.db
+      - key: CREVATEC_ALLOWED_HOSTS
+        value: "*"
+      - key: CREVATEC_CORS_ORIGINS
+        value: "https://crevatec-smart-inventory.onrender.com"

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b4d">
+  <title>Crevatec Smart Inventory</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="brand"><div class="brand-mark">C</div><div><strong>CREVATEC</strong><span>SMART INVENTORY</span></div></div><div class="topbar-right"><span class="live-dot"></span><span id="current-user">Inventory workspace</span><button id="logout-button" class="mini" type="button" hidden>Sign out</button></div></header>
+  <main class="container">
+    <section id="login-panel" class="panel auth-panel" hidden>
+      <p class="eyebrow">SECURE WORKSPACE</p><h1 id="auth-title">Sign in to Crevatec Smart Inventory</h1>
+      <p class="muted" id="auth-description">Use your assigned account to access inventory and business operations.</p>
+      <form id="login-form" class="auth-form">
+        <label>Username<input id="auth-username" required minlength="2" maxlength="80" autocomplete="username"></label>
+        <label>Password<input id="auth-password" type="password" required minlength="1" maxlength="256" autocomplete="current-password"></label>
+        <button class="button primary" type="submit" id="auth-submit">Sign in</button>
+      </form>
+      <p id="auth-error" class="notice" role="alert" hidden></p>
+    </section>
+    <div id="workspace" hidden>
+    <section class="welcome"><div><p class="eyebrow">INVENTORY MANAGEMENT</p><h1>Overview</h1><p class="muted">Monitor stock levels, product value and inventory activity.</p></div><button class="button primary" id="add-product-button">＋ Add product</button></section>
+    <section class="stats" aria-label="Inventory summary">
+      <article class="stat-card"><span>Total products</span><strong id="total-products">—</strong><small>Registered products</small></article>
+      <article class="stat-card"><span>Total units in stock</span><strong id="total-units">—</strong><small>Across all products</small></article>
+      <article class="stat-card"><span>Low-stock items</span><strong id="low-stock-count">—</strong><small>At or below reorder level</small></article>
+      <article class="stat-card"><span>Inventory cost value</span><strong id="inventory-value">—</strong><small>Based on current unit cost</small></article>
+    </section>
+    <section class="panel analytics-panel">
+      <div class="panel-heading"><div><p class="eyebrow">BUSINESS INTELLIGENCE</p><h2>Inventory analytics</h2><p class="muted">Understand recorded stock activity and operational risk.</p></div><label class="period-select">Reporting period<select id="analytics-period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 365 days</option></select></label></div>
+      <div class="analytics-stats">
+        <article class="stat-card"><span>Stock received</span><strong id="inbound-units">—</strong><small>Recorded inbound units</small></article>
+        <article class="stat-card"><span>Stock issued</span><strong id="outbound-units">—</strong><small>Recorded outbound units</small></article>
+        <article class="stat-card"><span>Net movement</span><strong id="net-movement">—</strong><small>Inbound less outbound</small></article>
+        <article class="stat-card"><span>Stock movements</span><strong id="movement-count">—</strong><small>Inbound and outbound records</small></article>
+      </div>
+      <div class="analytics-grid">
+        <div class="analytics-card"><h3>Daily stock activity</h3><p class="muted">Units received and issued by date.</p><div id="activity-chart" class="activity-chart" role="img" aria-label="Daily inbound and outbound stock activity"></div><div class="chart-legend"><span><i class="legend-in"></i> Received</span><span><i class="legend-out"></i> Issued</span></div></div>
+        <div class="analytics-card"><h3>Most issued products</h3><p class="muted">Top five products by recorded stock-out units.</p><div id="top-outbound" class="rank-list"><p class="muted">Loading analytics…</p></div></div>
+      </div>
+      <div class="analytics-grid secondary-analytics">
+        <div class="analytics-card"><h3>Reorder attention</h3><p class="muted">Products currently at or below reorder level.</p><div id="analytics-low-stock" class="rank-list"></div></div>
+        <div class="analytics-card"><h3>Inactive products</h3><p class="muted">No recorded stock movement in the last 30 days.</p><div id="inactive-products" class="rank-list"></div></div>
+      </div>
+      <p class="analytics-note">Interpretation: stock-out movements are operational records, not verified sales. Revenue and profit come only from completed sales, shown in the financial snapshot. Demand forecasting is not implemented.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Products</h2><p class="muted">Create, search, update and manage stock.</p></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search name or SKU" autocomplete="off"></label></div>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Quantity</th><th>Unit cost</th><th>Selling price</th><th>Status</th><th>Actions</th></tr></thead><tbody id="products-body"><tr><td colspan="7" class="empty">Loading products…</td></tr></tbody></table></div>
+    </section>
+    <section class="panel low-panel"><div class="panel-heading"><div><h2>Low-stock watchlist</h2><p class="muted">Products at or below their reorder level.</p></div></div><div id="low-stock-list" class="watchlist"><p class="muted">Loading…</p></div></section>
+    <section class="panel business-panel">
+      <div class="panel-heading"><div><p class="eyebrow">PHASE 5 BUSINESS OPERATIONS</p><h2>Financial snapshot</h2><p class="muted">Figures are based on completed sales and received purchases.</p></div><div class="export-links"><a href="/api/reports/sales.csv" data-export>CSV</a><a href="/api/reports/sales.xlsx" data-export>Excel</a><a href="/api/reports/sales.pdf" data-export>PDF</a></div></div>
+      <div class="stats"><article class="stat-card"><span>Sales revenue</span><strong id="sales-revenue">—</strong><small>Completed sales</small></article><article class="stat-card"><span>Cost of goods sold</span><strong id="sales-cogs">—</strong><small>Recorded item costs</small></article><article class="stat-card"><span>Gross profit</span><strong id="gross-profit">—</strong><small>Revenue less recorded COGS</small></article><article class="stat-card"><span>Received purchases</span><strong id="purchase-value">—</strong><small>Received purchase orders</small></article></div>
+    </section>
+    <section class="panel business-panel"><div class="panel-heading"><div><h2>Sales and purchasing</h2><p class="muted">Record a transaction and complete/receive it to update stock.</p></div></div>
+      <div class="business-forms">
+        <form id="sale-form" class="inline-form"><h3>Record a sale</h3><label>Product<select id="sale-product" required></select></label><label>Quantity<input id="sale-quantity" type="number" min="1" step="1" value="1" required></label><label>Unit selling price<input id="sale-price" type="number" min="0" step="0.01" placeholder="Use product price"></label><button class="button primary" type="submit">Create and complete sale</button></form>
+        <form id="purchase-form" class="inline-form"><h3>Receive a purchase</h3><label>Product<select id="purchase-product" required></select></label><label>Quantity<input id="purchase-quantity" type="number" min="1" step="1" value="1" required></label><label>Unit cost<input id="purchase-cost" type="number" min="0" step="0.01" placeholder="Use product cost"></label><button class="button primary" type="submit">Create and receive purchase</button></form>
+      </div>
+      <div class="panel-heading subheading"><div><h3>Recent sales</h3></div></div><div class="table-wrap"><table><thead><tr><th>Sale</th><th>Status</th><th>Date</th><th>Total</th></tr></thead><tbody id="sales-body"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+      <div class="panel-heading subheading"><div><h3>Reorder recommendations</h3></div></div><div id="reorder-list" class="watchlist"><p class="muted">Loading…</p></div>
+    </section>
+    </div>
+    <footer>Powered by Crevatec · Creating Value Through Tech Synergies.</footer>
+  </main>
+
+  <dialog id="product-dialog" class="dialog"><form id="product-form" method="dialog"><div class="dialog-head"><div><p class="eyebrow">PRODUCT DETAILS</p><h2 id="product-dialog-title">Add product</h2></div><button type="button" class="icon-button" data-close="product-dialog" aria-label="Close">×</button></div>
+    <input type="hidden" id="product-id"><div class="form-grid">
+      <label>SKU<input id="sku" required maxlength="64" placeholder="e.g. KB-001"></label>
+      <label>Product name<input id="name" required maxlength="160" placeholder="Product name"></label>
+      <label>Opening quantity<input id="quantity" type="number" min="0" step="1" value="0"></label>
+      <label>Reorder level<input id="reorder-level" type="number" min="0" step="1" value="0"></label>
+      <label>Unit cost<input id="unit-cost" type="number" min="0" step="0.01" value="0.00"></label>
+      <label>Selling price<input id="selling-price" type="number" min="0" step="0.01" value="0.00"></label>
+      <label class="full">Description<textarea id="description" rows="3" maxlength="1000"></textarea></label>
+    </div><p class="form-note" id="edit-note">Opening quantity is recorded as the initial stock movement.</p><div class="dialog-actions"><button type="button" class="button secondary" data-close="product-dialog">Cancel</button><button class="button primary" type="submit">Save product</button></div>
+  </form></dialog>
+
+  <dialog id="stock-dialog" class="dialog compact"><form id="stock-form" method="dialog"><div class="dialog-head"><div><p class="eyebrow">STOCK CONTROL</p><h2>Adjust stock</h2></div><button type="button" class="icon-button" data-close="stock-dialog" aria-label="Close">×</button></div>
+    <input type="hidden" id="stock-product-id"><p id="stock-product-name" class="muted"></p><label>Movement type<select id="stock-direction"><option value="in">Stock in</option><option value="out">Stock out</option></select></label><label>Quantity<input id="stock-quantity" type="number" min="1" step="1" required></label><label>Reason<input id="stock-reason" maxlength="300" required placeholder="Purchase, sale, damage…"></label><div class="dialog-actions"><button type="button" class="button secondary" data-close="stock-dialog">Cancel</button><button class="button primary" type="submit">Record movement</button></div>
+  </form></dialog>
+
+  <dialog id="history-dialog" class="dialog"><div class="dialog-head"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Stock movement history</h2><p id="history-product-name" class="muted"></p></div><button type="button" class="icon-button" data-close="history-dialog" aria-label="Close">×</button></div><div id="history-content" class="history-list"></div><div class="dialog-actions"><button type="button" class="button secondary" data-close="history-dialog">Close</button></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body></html>

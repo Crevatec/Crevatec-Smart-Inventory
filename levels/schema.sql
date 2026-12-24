@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(60) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS stock (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    item_name VARCHAR(160) NOT NULL,
+    qty INT NOT NULL CHECK (qty >= 0),
+    price DECIMAL(10,2) NOT NULL CHECK (price >= 0),
+    total_val DECIMAL(14,2) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sales (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    stock_id INT NOT NULL,
+    qty INT NOT NULL CHECK (qty > 0),
+    unit_price DECIMAL(10,2) NOT NULL,
+    sold_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (stock_id) REFERENCES stock(id)
+);

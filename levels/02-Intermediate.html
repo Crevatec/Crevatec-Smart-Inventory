@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crevatec | Intermediate Inventory</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #ecf0f1; color: #34495e; padding: 40px; }
+        .box { background: white; border-top: 5px solid #e67e22; padding: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border-radius: 8px; max-width: 800px; margin: auto; }
+        h2 { margin-top: 0; color: #34495e; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
+        .input-group { margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        input { padding: 12px; border: 1px solid #bdc3c7; border-radius: 4px; flex: 1; min-width: 150px; }
+        button { background: #34495e; color: white; border: none; padding: 12px 25px; cursor: pointer; border-radius: 4px; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #e67e22; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: #f8f9fa; padding: 12px; text-align: left; border-bottom: 2px solid #e67e22; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        tr:hover { background: #fdfdfd; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Crevatec Inventory Dashboard</h2>
+        
+        <div class="input-group">
+            <input type="text" id="itemName" placeholder="Product Name">
+            <input type="number" id="itemQty" placeholder="Quantity">
+            <input type="number" id="itemPrice" placeholder="Unit Price">
+            <button id="saveButton" onclick="process()">Update Stock</button>
+        </div>
+
+        <div id="output">
+            </div>
+    </div>
+
+    <script>
+        const KEY = 'crevatec_inventory';
+        let editing = null;
+        let db = [];
+        try {
+            const saved = JSON.parse(localStorage.getItem(KEY));
+            if (Array.isArray(saved)) db = saved.filter(i => i && typeof i.name === 'string');
+        } catch (error) {
+            alert('Saved data could not be read.');
+        }
+
+        const field = id => document.getElementById(id);
+        const money = n => 'NGN ' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+
+        function clearForm() {
+            editing = null;
+            ['itemName', 'itemQty', 'itemPrice'].forEach(id => field(id).value = '');
+            field('saveButton').textContent = 'Update Stock';
+        }
+
+        function process() {
+            const name = field('itemName').value.trim();
+            const qtyText = field('itemQty').value;
+            const priceText = field('itemPrice').value;
+            const qty = Number(qtyText);
+            const price = Number(priceText);
+            if (!name || qtyText === '' || priceText === '' || !Number.isInteger(qty) || qty < 0 || !Number.isFinite(price) || price < 0) {
+                alert('Enter a name, a whole quantity of 0 or more, and a price of 0 or more.');
+                return;
+            }
+            const item = { name, qty, price };
+            if (editing === null) db.push(item); else db[editing] = item;
+            save();
+            clearForm();
+            render();
+        }
+
+        function edit(index) {
+            editing = index;
+            field('itemName').value = db[index].name;
+            field('itemQty').value = db[index].qty;
+            field('itemPrice').value = db[index].price;
+            field('saveButton').textContent = 'Save Changes';
+        }
+
+        function remove(index) {
+            if (!confirm('Delete ' + db[index].name + '?')) return;
+            db.splice(index, 1);
+            save();
+            clearForm();
+            render();
+        }
+
+        // textContent keeps typed text as text, so it can never run as script
+        function cell(row, text, tag = 'td') {
+            const element = document.createElement(tag);
+            element.textContent = text;
+            row.appendChild(element);
+            return element;
+        }
+
+        function button(parent, label, action) {
+            const element = document.createElement('button');
+            element.type = 'button';
+            element.textContent = label;
+            element.onclick = action;
+            parent.appendChild(element);
+        }
+
+        function render() {
+            const output = field('output');
+            output.replaceChildren();
+            if (db.length === 0) {
+                output.textContent = 'No items in stock.';
+                return;
+            }
+            const table = document.createElement('table');
+            const head = table.createTHead().insertRow();
+            ['Item Name', 'Qty', 'Price', 'Total Value', 'Actions'].forEach(label => cell(head, label, 'th'));
+            const body = table.createTBody();
+            db.forEach((item, index) => {
+                const row = body.insertRow();
+                cell(row, item.name);
+                cell(row, item.qty);
+                cell(row, money(item.price));
+                cell(row, money(item.qty * item.price));
+                const actions = cell(row, '');
+                button(actions, 'Edit', () => edit(index));
+                button(actions, 'Delete', () => remove(index));
+            });
+            output.appendChild(table);
+        }
+
+        render();
+    </script>
+</body>
+</html>

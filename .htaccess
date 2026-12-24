@@ -1,0 +1,5 @@
+# Passenger application mapping. Set the application root in cPanel's
+# Setup Python App interface; this file is a reference for supported hosts.
+PassengerEnabled on
+PassengerAppType wsgi
+PassengerStartupFile passenger_wsgi.py
